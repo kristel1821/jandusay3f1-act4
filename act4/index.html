@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Activity 4</title>
+<style>
+
+#modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: center;
+}
+
+#modalContent {
+  background: #fff;
+  padding: 20px;
+  width: 300px;
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  animation: fadeIn .3s;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+#saveBtn {
+  margin-top: 15px;
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 10px;
+  width: 100%;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+#saveBtn:hover {
+  background: #0056b3;
+}
+
+body.shake { animation: shake .3s; }
+@keyframes shake {
+  0%{transform:translateX(0);}
+  25%{transform:translateX(-10px);}
+  50%{transform:translateX(10px);}
+  75%{transform:translateX(-10px);}
+  100%{transform:translateX(0);}
+}
+
+
+@keyframes fadeIn {
+  from {opacity:0; transform:scale(0.9);}
+  to {opacity:1; transform:scale(1);}
+}
+
+#otherGenderDiv { display: none; }
+</style>
+</head>
+<body>
+<h1>Press <kbd>Ctrl + Alt + N</kbd> to open the form</h1>
+
+<div id="modal">
+ <div id="modalContent">
+  <h3>Fill Form</h3>
+  <label for="name">Name:</label>
+  <input id="name" type="text">
+
+  <label for="age">Age:</label>
+  <input id="age" type="number">
+
+  <label for="gender">Gender:</label>
+  <select id="gender">
+    <option value="">Select</option>
+    <option>Male</option>
+    <option>Female</option>
+    <option>Other</option>
+  </select>
+
+  <div id="otherGenderDiv">
+    <label for="otherGender">Specify Gender:</label>
+    <input id="otherGender" type="text" placeholder="Enter gender">
+  </div>
+
+  <button id="saveBtn">Save</button>
+ </div>
+</div>
+
+<div id="output"></div>
+
+<script>
+const modal=document.getElementById("modal")
+const saveBtn=document.getElementById("saveBtn")
+const out=document.getElementById("output")
+const gender=document.getElementById("gender")
+const otherGenderDiv=document.getElementById("otherGenderDiv")
+const otherGenderInput=document.getElementById("otherGender")
+const nameInput=document.getElementById("name")
+const ageInput=document.getElementById("age")
+
+document.addEventListener("keydown",function(e){
+ if(e.ctrlKey && e.altKey && e.key==="n"){
+   modal.style.display="flex"
+ }
+ if(e.key==="Escape" && modal.style.display==="flex"){
+   clearForm()
+   modal.style.display="none"
+ }
+})
+
+gender.addEventListener("change",function(){
+  if(gender.value==="Other"){
+    otherGenderDiv.style.display="block"
+    otherGenderInput.required = true
+  }else{
+    otherGenderDiv.style.display="none"
+    otherGenderInput.value = ""
+    otherGenderInput.required = false
+  }
+})
+
+saveBtn.onclick=function(){
+ const n=nameInput.value.trim()
+ const a=ageInput.value.trim()
+ let g=gender.value
+ if(g==="Other"){
+   g=otherGenderInput.value.trim() ? otherGenderInput.value.trim() : "Other"
+ }
+ if(n=="" || a=="" || gender.value=="" || (gender.value==="Other" && otherGenderInput.value.trim()=="")){
+   document.body.classList.add("shake")
+   setTimeout(()=>document.body.classList.remove("shake"),300)
+   return
+ }else{
+   const d={name:n,age:a,gender:g}
+   localStorage.setItem("userData",JSON.stringify(d))
+   modal.style.display="none"
+   out.innerHTML=`<b>Name:</b> ${n}<br><b>Age:</b> ${a}<br><b>Gender:</b> ${g}`
+ }
+}
+
+function clearForm(){
+  nameInput.value=""
+  ageInput.value=""
+  otherGenderInput.value=""
+  gender.value=""
+  otherGenderDiv.style.display="none"
+}
+
+const save=localStorage.getItem("userData")
+if(save){
+ const d2=JSON.parse(save)
+ out.innerHTML=`<b>Name:</b> ${d2.name}<br><b>Age:</b> ${d2.age}<br><b>Gender:</b> ${d2.gender}`
+}
+</script>
+</body>
+</html>
